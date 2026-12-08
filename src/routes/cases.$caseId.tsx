@@ -171,7 +171,19 @@ function CaseLayout() {
                 <select
                   aria-label="Page group"
                   value={chosenGroup}
-                  onChange={(e) => setChosenGroup(Number(e.target.value))}
+                  onChange={(e) => {
+                    const i = Number(e.target.value);
+                    setChosenGroup(i);
+                    // Same rule as the desktop group buttons: choosing a
+                    // category lands on its first page, not a blank body.
+                    if (i !== activeGroup) {
+                      const first = tabs.find((t) =>
+                        groups[i].pages.includes(t.to.split("/")[3] ?? ""),
+                      );
+                      if (first)
+                        void navigate({ to: first.to, params: { caseId: c.id } });
+                    }
+                  }}
                   className="mt-1 min-h-11 w-full rounded border bg-card p-2 text-sm text-foreground"
                 >
                   {groups.map((g, i) => (
@@ -226,7 +238,19 @@ function CaseLayout() {
                   key={g.name}
                   type="button"
                   aria-pressed={chosenGroup === i}
-                  onClick={() => setChosenGroup(i)}
+                  onClick={() => {
+                    setChosenGroup(i);
+                    // A group click must land on one of its pages. Swapping only
+                    // the sub-row looked like a dead control (reported as the
+                    // Documents & evidence tab "not rendering").
+                    if (i !== activeGroup) {
+                      const first = tabs.find((t) =>
+                        g.pages.includes(t.to.split("/")[3] ?? ""),
+                      );
+                      if (first)
+                        void navigate({ to: first.to, params: { caseId: c.id } });
+                    }
+                  }}
                   className={
                     "min-h-11 rounded-lg border px-3 text-sm font-medium " +
                     (chosenGroup === i
